@@ -1,0 +1,36 @@
+<section class="ux-panel" aria-labelledby="ux-input-title">
+    <p class="eyebrow">Input page</p>
+    <h1 id="ux-input-title">Type probe</h1>
+    <label for="ux-input">Product search</label>
+    <input id="ux-input"
+           value="@Value"
+           placeholder="Type a product name"
+           @oninput="OnInput"
+           @onfocus="() => FocusChanged.InvokeAsync(true)"
+           @onblur="() => FocusChanged.InvokeAsync(false)" />
+    <p id="ux-status" class="status">
+        Text: "@Value" | length: @Value.Length | focus: @(HasFocus ? "yes" : "no") | input events: @InputEventCount
+    </p>
+</section>
+
+@code {
+    [Parameter]
+    public string Value { get; set; } = string.Empty;
+
+    [Parameter]
+    public int InputEventCount { get; set; }
+
+    [Parameter]
+    public bool HasFocus { get; set; }
+
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> FocusChanged { get; set; }
+
+    private Task OnInput(ChangeEventArgs args)
+    {
+        return ValueChanged.InvokeAsync(args.Value?.ToString() ?? string.Empty);
+    }
+}

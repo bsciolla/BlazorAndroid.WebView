@@ -1,0 +1,56 @@
+@page "/catalog"
+
+<section class="panel">
+    <p class="eyebrow">Lists</p>
+    <h1>Catalog preview</h1>
+
+    <input value="@filter" @oninput="OnFilter" placeholder="Filter products" />
+
+    <table>
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th class="number">Price</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var product in FilteredProducts)
+            {
+                <tr>
+                    <td>@product.Code</td>
+                    <td>@product.Name</td>
+                    <td class="number">@product.Price.ToString("0.00")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>
+
+@code {
+    private string filter = string.Empty;
+
+    private readonly Product[] products =
+    [
+        new("1001", "Coffee beans", 8.90m),
+        new("1002", "Milk 1L", 1.35m),
+        new("1003", "Butter", 2.60m),
+        new("1004", "Baguette", 1.10m),
+        new("1005", "Chocolate", 2.20m),
+        new("1006", "Tomatoes", 3.80m),
+    ];
+
+    private IEnumerable<Product> FilteredProducts =>
+        string.IsNullOrWhiteSpace(filter)
+            ? products
+            : products.Where(product =>
+                product.Code.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
+                product.Name.Contains(filter, StringComparison.OrdinalIgnoreCase));
+
+    private void OnFilter(ChangeEventArgs args)
+    {
+        filter = args.Value?.ToString() ?? string.Empty;
+    }
+
+    private sealed record Product(string Code, string Name, decimal Price);
+}

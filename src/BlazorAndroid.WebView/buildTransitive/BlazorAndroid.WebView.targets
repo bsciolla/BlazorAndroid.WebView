@@ -1,0 +1,26 @@
+<Project>
+  <ItemGroup>
+    <AndroidAsset Include="$(MSBuildThisFileDirectory)staticwebassets\blazor.webview.js">
+      <Link>wwwroot\_framework\blazor.webview.js</Link>
+    </AndroidAsset>
+    <AndroidAsset Include="$(MSBuildThisFileDirectory)staticwebassets\blazor.webview.legacy.js">
+      <Link>wwwroot\_framework\blazor.webview.legacy.js</Link>
+    </AndroidAsset>
+  </ItemGroup>
+
+  <Target Name="_AddResolvedBlazorWebViewAndroidAssets"
+          BeforeTargets="_CreateAarCache;_ComputeAndroidAssetsPaths">
+    <PropertyGroup>
+      <_ResolvedBlazorWebViewPackageVersion Condition="'$(_ResolvedBlazorWebViewPackageVersion)' == '' and Exists('$(ProjectAssetsFile)')">$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(ProjectAssetsFile)')), '&quot;Microsoft.AspNetCore.Components.WebView/([^&quot;]+)&quot;').Groups[1].Value)</_ResolvedBlazorWebViewPackageVersion>
+      <_ResolvedBlazorWebViewAssetsBasePath Condition="'$(_ResolvedBlazorWebViewAssetsBasePath)' == '' and '$(_ResolvedBlazorWebViewPackageVersion)' != ''">$(NuGetPackageRoot)microsoft.aspnetcore.components.webview\$(_ResolvedBlazorWebViewPackageVersion)\staticwebassets\</_ResolvedBlazorWebViewAssetsBasePath>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(_ResolvedBlazorWebViewAssetsBasePath)' != ''">
+      <AndroidAsset Include="$(_ResolvedBlazorWebViewAssetsBasePath)blazor.webview.js" Condition="Exists('$(_ResolvedBlazorWebViewAssetsBasePath)blazor.webview.js')">
+        <Link>wwwroot\_framework\blazor.webview.modern.js</Link>
+      </AndroidAsset>
+      <AndroidAsset Include="$(_ResolvedBlazorWebViewAssetsBasePath)blazor.modules.json" Condition="Exists('$(_ResolvedBlazorWebViewAssetsBasePath)blazor.modules.json')">
+        <Link>wwwroot\_framework\blazor.modules.json</Link>
+      </AndroidAsset>
+    </ItemGroup>
+  </Target>
+</Project>

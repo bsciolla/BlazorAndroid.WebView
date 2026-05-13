@@ -1,0 +1,25 @@
+@page "/counter"
+
+<section class="panel">
+    <p class="eyebrow">Basic component</p>
+    <h1>Counter</h1>
+    <p class="big-number">@count</p>
+    <div class="button-row">
+        <button type="button" @onclick="Increment">Add</button>
+        <button type="button" class="secondary" @onclick="Reset">Reset</button>
+    </div>
+</section>
+
+@code {
+    private int count;
+
+    private void Increment()
+    {
+        count++;
+    }
+
+    private void Reset()
+    {
+        count = 0;
+    }
+}

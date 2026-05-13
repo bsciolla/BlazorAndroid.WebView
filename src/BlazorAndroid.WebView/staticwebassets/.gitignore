@@ -1,0 +1,4 @@
+*
+!.gitignore
+!blazor.webview.js
+!blazor.webview.legacy.js

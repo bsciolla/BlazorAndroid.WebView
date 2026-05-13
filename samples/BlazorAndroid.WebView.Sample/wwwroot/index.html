@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BlazorAndroidApp</title>
+    <base href="/">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+    <div id="app">Loading...</div>
+    <script>
+        window.blazorAndroidPerf = {
+            mark: function (name) {
+                console.info("BAV_PERF " + name + " performance_now=" + performance.now().toFixed(1));
+            }
+        };
+    </script>
+    <script src="_framework/blazor.webview.js" autostart="false"></script>
+</body>
+</html>

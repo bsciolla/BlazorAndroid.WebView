@@ -1,0 +1,117 @@
+@inject IJSRuntime JS
+@inject IUxPerfLogSink PerfLog
+@implements IDisposable
+
+<main id="ux-root" class="ux-shell" data-page="@currentPage" data-render="@renderId">
+    <nav class="ux-nav" aria-label="UX stress navigation">
+        <button id="ux-nav-input" type="button" class="@ButtonClass("input")" @onclick='() => ShowPage("input")'>Input</button>
+        <button id="ux-nav-list" type="button" class="@ButtonClass("list")" @onclick='() => ShowPage("list")'>List</button>
+        <button id="ux-run" type="button" @onclick="RunFromButton">Run</button>
+    </nav>
+
+    @if (currentPage == "input")
+    {
+        <UxStressInputPage @key="inputVersion"
+                           Value="@typedText"
+                           InputEventCount="@inputEventCount"
+                           HasFocus="@hasFocus"
+                           ValueChanged="OnInputValueChanged"
+                           FocusChanged="OnFocusChanged" />
+    }
+    else
+    {
+        <UxStressListPage @key="listVersion"
+                          LoadCount="@listLoadCount"
+                          Rows="@rows" />
+    }
+</main>
+
+@code {
+    private int renderId;
+    private int inputEventCount;
+    private int listLoadCount;
+    private int inputVersion;
+    private int listVersion;
+    private string currentPage = "input";
+    private string typedText = string.Empty;
+    private bool hasFocus;
+    private ProductRow[] rows = BuildRows(0);
+    private DotNetObjectReference<UxStressApp>? dotNetRef;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            dotNetRef = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("blazorAndroidUx.attachDotNetLogger", dotNetRef);
+        }
+
+        renderId++;
+        await JS.InvokeVoidAsync("blazorAndroidUx.markRender", currentPage, renderId, typedText.Length, inputEventCount);
+
+        if (firstRender)
+        {
+            await JS.InvokeVoidAsync("blazorAndroidUx.runWhenReady", 12);
+        }
+    }
+
+    [JSInvokable]
+    public void LogUxPerf(string message)
+    {
+        PerfLog.Log(message);
+    }
+
+    public void Dispose()
+    {
+        dotNetRef?.Dispose();
+    }
+
+    private string ButtonClass(string page)
+    {
+        return currentPage == page ? "active" : string.Empty;
+    }
+
+    private void ShowPage(string page)
+    {
+        currentPage = page;
+        if (page == "input")
+        {
+            inputVersion++;
+            return;
+        }
+
+        if (page == "list")
+        {
+            listVersion++;
+            listLoadCount++;
+            rows = BuildRows(listLoadCount);
+        }
+    }
+
+    private async Task RunFromButton()
+    {
+        await JS.InvokeVoidAsync("blazorAndroidUx.run", 12);
+    }
+
+    private void OnInputValueChanged(string value)
+    {
+        typedText = value;
+        inputEventCount++;
+    }
+
+    private void OnFocusChanged(bool focused)
+    {
+        hasFocus = focused;
+    }
+
+    private static ProductRow[] BuildRows(int loadCount)
+    {
+        return Enumerable.Range(1, 30)
+            .Select(index => new ProductRow(
+                index,
+                $"P{index:0000}",
+                $"Stress product {index:00} / load {loadCount}",
+                1.10m + index + (loadCount * 0.01m)))
+            .ToArray();
+    }
+}

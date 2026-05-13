@@ -1,0 +1,117 @@
+html,
+body {
+    margin: 0;
+    min-height: 100%;
+    font-family: system-ui, sans-serif;
+    color: #18202a;
+    background: #f4f6f8;
+}
+
+.shell {
+    min-height: 100vh;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 18px;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+.hero,
+.field-panel {
+    width: min(560px, 100%);
+    box-sizing: border-box;
+    background: #fff;
+    border: 1px solid #d8dee6;
+    padding: 24px;
+}
+
+.eyebrow {
+    margin: 0 0 8px;
+    color: #607080;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+h1 {
+    margin: 0 0 12px;
+    font-size: 28px;
+}
+
+.copy,
+.status {
+    line-height: 1.45;
+}
+
+button {
+    border: 0;
+    background: #0f766e;
+    color: #fff;
+    padding: 12px 16px;
+    font: inherit;
+    font-weight: 700;
+}
+
+label {
+    display: block;
+    margin: 0 0 8px;
+    font-weight: 700;
+}
+
+input {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #b9c3cf;
+    padding: 12px;
+    font: inherit;
+}
+
+.ux-shell {
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 16px;
+    background: #eef2f4;
+}
+
+.ux-nav {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.ux-nav button {
+    background: #42515f;
+}
+
+.ux-nav button.active {
+    background: #0f766e;
+}
+
+.ux-panel {
+    width: 100%;
+    box-sizing: border-box;
+    background: #fff;
+    border: 1px solid #d8dee6;
+    padding: 20px;
+}
+
+.ux-list {
+    display: grid;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.ux-row {
+    display: grid;
+    grid-template-columns: 78px 1fr 74px;
+    gap: 10px;
+    align-items: center;
+    border: 1px solid #d8dee6;
+    padding: 10px;
+    background: #f8fafb;
+}
+
+.price {
+    text-align: right;
+}

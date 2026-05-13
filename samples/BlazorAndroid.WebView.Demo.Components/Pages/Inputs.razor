@@ -1,0 +1,37 @@
+@page "/inputs"
+
+<section class="panel">
+    <p class="eyebrow">Forms</p>
+    <h1>Input binding</h1>
+
+    <div class="form-grid">
+        <label>
+            Product search
+            <InputText @bind-Value="query" placeholder="Type a product name" />
+        </label>
+
+        <label>
+            Mode
+            <InputSelect @bind-Value="mode">
+                <option value="cashier">Cashier</option>
+                <option value="manager">Manager</option>
+                <option value="inventory">Inventory</option>
+            </InputSelect>
+        </label>
+
+        <label class="check-line">
+            <InputCheckbox @bind-Value="fastMode" />
+            Fast mode
+        </label>
+    </div>
+
+    <p class="status">
+        Query: "@query" | mode: @mode | fast mode: @(fastMode ? "on" : "off")
+    </p>
+</section>
+
+@code {
+    private string query = string.Empty;
+    private string mode = "cashier";
+    private bool fastMode = true;
+}

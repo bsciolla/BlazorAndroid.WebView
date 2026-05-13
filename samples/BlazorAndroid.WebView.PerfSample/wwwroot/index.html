@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BlazorAndroidPerf</title>
+    <base href="/">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+    <div id="app">Loading...</div>
+    <script>
+        window.blazorAndroidPerf = {
+            mark: function (name) {
+                console.info("BAV_PERF " + name + " performance_now=" + performance.now().toFixed(1));
+            }
+        };
+
+        (function () {
+            const state = {
+                lastRenderId: 0,
+                lastPage: "",
+                running: false,
+                dotNetLogger: null
+            };
+
+            function sleep(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+
+            function waitFor(predicate, timeoutMs) {
+                const started = performance.now();
+                return new Promise((resolve, reject) => {
+                    function tick() {
+                        if (predicate()) {
+                            resolve();
+                            return;
+                        }
+
+                        if (performance.now() - started > timeoutMs) {
+                            reject(new Error("UX wait timed out"));
+                            return;
+                        }
+
+                        setTimeout(tick, 16);
+                    }
+
+                    tick();
+                });
+            }
+
+            function waitForRenderAfter(renderId, page) {
+                return waitFor(function () {
+                    return state.lastRenderId > renderId && state.lastPage === page;
+                }, 5000);
+            }
+
+            function metricNumber(value) {
+                return Math.round(value * 10) / 10;
+            }
+
+            function emit(message) {
+                console.info(message);
+                if (state.dotNetLogger) {
+                    state.dotNetLogger.invokeMethodAsync("LogUxPerf", message);
+                }
+            }
+
+            function logViewport(label) {
+                const root = document.getElementById("ux-root");
+                const panel = document.querySelector(".ux-panel");
+                const rootRect = root ? root.getBoundingClientRect() : { width: 0, height: 0, top: 0, left: 0 };
+                const panelRect = panel ? panel.getBoundingClientRect() : { width: 0, height: 0, top: 0, left: 0 };
+                const visual = window.visualViewport;
+
+                emit(
+                    "UX_PERF viewport" +
+                    " label=" + label +
+                    " inner=" + window.innerWidth + "x" + window.innerHeight +
+                    " visual=" + metricNumber(visual ? visual.width : 0) + "x" + metricNumber(visual ? visual.height : 0) +
+                    " bodyClient=" + document.body.clientWidth + "x" + document.body.clientHeight +
+                    " rootRect=" + metricNumber(rootRect.left) + "," + metricNumber(rootRect.top) + "," + metricNumber(rootRect.width) + "x" + metricNumber(rootRect.height) +
+                    " panelRect=" + metricNumber(panelRect.left) + "," + metricNumber(panelRect.top) + "," + metricNumber(panelRect.width) + "x" + metricNumber(panelRect.height)
+                );
+            }
+
+            function dispatchInput(input, value) {
+                input.value = value;
+                input.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+
+            async function run(iterations) {
+                if (state.running) {
+                    return;
+                }
+
+                state.running = true;
+                await waitFor(function () {
+                    return document.getElementById("ux-nav-input") &&
+                        document.getElementById("ux-nav-list") &&
+                        document.getElementById("ux-input");
+                }, 5000);
+
+                const navInput = document.getElementById("ux-nav-input");
+                const navList = document.getElementById("ux-nav-list");
+                const started = performance.now();
+
+                logViewport("start");
+                emit("UX_PERF start iterations=" + iterations + " performance_now=" + started.toFixed(1));
+
+                for (let i = 1; i <= iterations; i++) {
+                    const cycleStarted = performance.now();
+
+                    let beforeRender = state.lastRenderId;
+                    if (state.lastPage !== "input") {
+                        navInput.click();
+                        await waitForRenderAfter(beforeRender, "input");
+                    }
+
+                    const text = "product-" + i + "-keyboard-probe";
+                    const input = document.getElementById("ux-input");
+                    input.focus();
+
+                    const inputStarted = performance.now();
+                    dispatchInput(input, text);
+                    await waitFor(function () {
+                        const status = document.getElementById("ux-status");
+                        return status && status.textContent.indexOf(text) >= 0;
+                    }, 5000);
+                    const inputMs = performance.now() - inputStarted;
+
+                    beforeRender = state.lastRenderId;
+                    const listStarted = performance.now();
+                    navList.click();
+                    await waitForRenderAfter(beforeRender, "list");
+                    await waitFor(function () {
+                        return document.querySelectorAll("[data-row]").length === 30;
+                    }, 5000);
+                    const listMs = performance.now() - listStarted;
+
+                    beforeRender = state.lastRenderId;
+                    navInput.click();
+                    await waitForRenderAfter(beforeRender, "input");
+
+                    const cycleMs = performance.now() - cycleStarted;
+                    emit(
+                        "UX_PERF cycle" +
+                        " iteration=" + i +
+                        " cycleMs=" + cycleMs.toFixed(1) +
+                        " inputMs=" + inputMs.toFixed(1) +
+                        " listMs=" + listMs.toFixed(1) +
+                        " rows=30" +
+                        " viewport=" + window.innerWidth + "x" + window.innerHeight
+                    );
+
+                    if (i === 1 || i === iterations) {
+                        logViewport("cycle-" + i);
+                    }
+                }
+
+                emit("UX_PERF complete iterations=" + iterations + " totalMs=" + (performance.now() - started).toFixed(1));
+            }
+
+            window.blazorAndroidUx = {
+                attachDotNetLogger: function (dotNetLogger) {
+                    state.dotNetLogger = dotNetLogger;
+                },
+                markRender: function (page, renderId, textLength, inputEvents) {
+                    state.lastPage = page;
+                    state.lastRenderId = renderId;
+                    emit(
+                        "UX_PERF render" +
+                        " page=" + page +
+                        " render=" + renderId +
+                        " textLength=" + textLength +
+                        " inputEvents=" + inputEvents +
+                        " performance_now=" + performance.now().toFixed(1)
+                    );
+                },
+                run: run,
+                runWhenReady: function (iterations) {
+                    setTimeout(function () {
+                        run(iterations).catch(function (error) {
+                            emit("UX_PERF failed " + error.message);
+                        });
+                    }, 250);
+                }
+            };
+        })();
+    </script>
+    <script src="_framework/blazor.webview.js" autostart="false"></script>
+</body>
+</html>

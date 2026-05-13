@@ -1,0 +1,18 @@
+@inherits LayoutComponentBase
+
+<div class="app-shell">
+    <nav class="side-nav" aria-label="Demo navigation">
+        <div class="brand">
+            <span class="brand-mark">BA</span>
+            <span>Blazor Android</span>
+        </div>
+        <NavLink href="" Match="NavLinkMatch.All">Home</NavLink>
+        <NavLink href="counter">Counter</NavLink>
+        <NavLink href="inputs">Inputs</NavLink>
+        <NavLink href="catalog">Catalog</NavLink>
+    </nav>
+
+    <main class="content">
+        @Body
+    </main>
+</div>

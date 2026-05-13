@@ -1,0 +1,23 @@
+<section class="ux-panel" aria-labelledby="ux-list-title">
+    <p class="eyebrow">List page</p>
+    <h1 id="ux-list-title">Thirty product rows</h1>
+    <div id="ux-row-count" class="status">Rows: @Rows.Length | load: @LoadCount</div>
+    <div class="ux-list" role="list">
+        @foreach (var row in Rows)
+        {
+            <article class="ux-row" role="listitem" data-row="@row.Index">
+                <strong>@row.Code</strong>
+                <span>@row.Name</span>
+                <span class="price">@row.Price.ToString("0.00")</span>
+            </article>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter]
+    public int LoadCount { get; set; }
+
+    [Parameter]
+    public required ProductRow[] Rows { get; set; }
+}

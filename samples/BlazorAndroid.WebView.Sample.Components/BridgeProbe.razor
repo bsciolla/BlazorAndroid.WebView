@@ -1,0 +1,54 @@
+@inject IJSRuntime JS
+
+<main class="shell">
+    <section class="hero">
+        <p class="eyebrow">Razor class library binding</p>
+        <h1>Hello from a Razor component library</h1>
+        <p class="copy">
+            This component is compiled in <code>BlazorAndroid.WebView.Sample.Components</code> and rendered through the Android WebView bridge.
+        </p>
+
+        <button type="button" class="primary" @onclick="IncrementClicks">
+            Clicked @clicks @(clicks == 1 ? "time" : "times")
+        </button>
+    </section>
+
+    <section class="field-panel">
+        <label for="text-probe">Keyboard probe</label>
+        <input id="text-probe"
+               placeholder="Type here"
+               value="@typedText"
+               @oninput="OnInput"
+               @onkeydown="OnKeyDown" />
+        <p class="status">Text: "@typedText" | last key: @lastKey</p>
+    </section>
+</main>
+
+@code {
+    private int clicks;
+    private string typedText = string.Empty;
+    private string lastKey = "none";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JS.InvokeVoidAsync("blazorAndroidPerf.mark", "first_blazor_render");
+        }
+    }
+
+    private void IncrementClicks()
+    {
+        clicks++;
+    }
+
+    private void OnInput(ChangeEventArgs args)
+    {
+        typedText = args.Value?.ToString() ?? string.Empty;
+    }
+
+    private void OnKeyDown(KeyboardEventArgs args)
+    {
+        lastKey = string.IsNullOrEmpty(args.Key) ? "unknown" : args.Key;
+    }
+}

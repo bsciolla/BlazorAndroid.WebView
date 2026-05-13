@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PackageId>BlazorAndroid.WebView</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>BlazorAndroid.WebView contributors</Authors>
+    <Description>Lightweight Android host for Blazor WebView components without MAUI.</Description>
+    <PackageTags>blazor;android;webview;hybrid;maui-alternative</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebView" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AndroidAsset Include="staticwebassets\blazor.webview.js">
+      <Link>wwwroot\_framework\blazor.webview.js</Link>
+    </AndroidAsset>
+    <AndroidAsset Include="staticwebassets\blazor.webview.legacy.js">
+      <Link>wwwroot\_framework\blazor.webview.legacy.js</Link>
+    </AndroidAsset>
+  </ItemGroup>
+
+  <Target Name="_AddResolvedBlazorWebViewAndroidAssets"
+          BeforeTargets="_CreateAarCache;_ComputeAndroidAssetsPaths">
+    <PropertyGroup>
+      <_ResolvedBlazorWebViewPackageVersion Condition="'$(_ResolvedBlazorWebViewPackageVersion)' == '' and Exists('$(ProjectAssetsFile)')">$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(ProjectAssetsFile)')), '&quot;Microsoft.AspNetCore.Components.WebView/([^&quot;]+)&quot;').Groups[1].Value)</_ResolvedBlazorWebViewPackageVersion>
+      <_ResolvedBlazorWebViewAssetsBasePath Condition="'$(_ResolvedBlazorWebViewAssetsBasePath)' == '' and '$(_ResolvedBlazorWebViewPackageVersion)' != ''">$(NuGetPackageRoot)microsoft.aspnetcore.components.webview\$(_ResolvedBlazorWebViewPackageVersion)\staticwebassets\</_ResolvedBlazorWebViewAssetsBasePath>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(_ResolvedBlazorWebViewAssetsBasePath)' != ''">
+      <AndroidAsset Include="$(_ResolvedBlazorWebViewAssetsBasePath)blazor.webview.js" Condition="Exists('$(_ResolvedBlazorWebViewAssetsBasePath)blazor.webview.js')">
+        <Link>wwwroot\_framework\blazor.webview.modern.js</Link>
+      </AndroidAsset>
+      <AndroidAsset Include="$(_ResolvedBlazorWebViewAssetsBasePath)blazor.modules.json" Condition="Exists('$(_ResolvedBlazorWebViewAssetsBasePath)blazor.modules.json')">
+        <Link>wwwroot\_framework\blazor.modules.json</Link>
+      </AndroidAsset>
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <None Include="buildTransitive\BlazorAndroid.WebView.targets" Pack="true" PackagePath="buildTransitive\BlazorAndroid.WebView.targets" />
+    <None Include="staticwebassets\blazor.webview.js" Pack="true" PackagePath="buildTransitive\staticwebassets\blazor.webview.js" Visible="false" />
+    <None Include="staticwebassets\blazor.webview.legacy.js" Pack="true" PackagePath="buildTransitive\staticwebassets\blazor.webview.legacy.js" Visible="false" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="README.md" />
+  </ItemGroup>
+</Project>
